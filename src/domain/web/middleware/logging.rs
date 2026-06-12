@@ -1,5 +1,9 @@
 use crate::{domain::system::error::error::SystemError, lib::logger::logger::Logger};
-use axum::{extract::State, http::Request, middleware::Next, response::IntoResponse};
+use axum::{
+    extract::{Request, State},
+    middleware::Next,
+    response::IntoResponse,
+};
 
 // LoggingContext contains all the state required to succefully log a request.
 #[derive(Clone)]
@@ -7,10 +11,10 @@ pub struct LoggingContext {
     pub log: Logger,
 }
 
-pub async fn logging<B>(
+pub async fn logging(
     State(context): State<LoggingContext>,
-    request: Request<B>,
-    next: Next<B>,
+    request: Request,
+    next: Next,
 ) -> Result<impl IntoResponse, SystemError> {
     // Pre Handler Logic
 

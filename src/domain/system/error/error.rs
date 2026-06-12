@@ -1,7 +1,9 @@
 use axum::{
     http::status::StatusCode,
     response::{IntoResponse, Response},
+    Json,
 };
+use serde::Serialize;
 
 #[derive(Debug)]
 pub struct SystemError {
@@ -24,9 +26,19 @@ impl SystemError {
     }
 }
 
+#[derive(Serialize)]
+struct ErrorBody {
+    error: String,
+}
+
 impl IntoResponse for SystemError {
     fn into_response(self) -> Response {
-        // its often easiest to implement `IntoResponse` by calling other implementations
-        (self.status_code, self.message).into_response()
+        (
+            self.status_code,
+            Json(ErrorBody {
+                error: self.message,
+            }),
+        )
+            .into_response()
     }
 }

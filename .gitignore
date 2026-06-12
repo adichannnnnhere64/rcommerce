@@ -2,8 +2,9 @@
 target/
 
 # Dependency directories
-Cargo.lock
 vendor/
+node_modules/
+web/node_modules/
 
 # Environment vars
 .env
@@ -33,4 +34,6 @@ vendor/
 
 # Build Cache
 stash/
+dist/
+web/dist/
 scaffold/keys/*.pem

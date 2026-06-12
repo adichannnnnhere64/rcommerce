@@ -4,19 +4,17 @@
 
 // Your core modules here.
 pub mod core {
-    pub mod user;
+    pub mod commerce;
 }
 
 // Your domain modules here.
 pub mod domain {
     pub mod system {
-        pub mod auth;
         pub mod error;
     }
 
     pub mod web {
         pub mod middleware;
-        pub mod state;
     }
 }
 

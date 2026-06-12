@@ -1,3 +1,3 @@
-### Lib Layer
+# Lib
 
-- Where all your project agnostic modules and sub modules live, lib modules are not core, domain or app level, cannot use modules from domain, app or core, and are designed for logic any application may require, such as logging, database connectivity, and web servers.
+Reusable infrastructure helpers live here. These modules should not depend on commerce-specific business logic.

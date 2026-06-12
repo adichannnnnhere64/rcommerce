@@ -3,12 +3,9 @@ mod mux;
 
 use crate::config::Conf;
 use mux::mux as axum_mux;
-use rust_starter_pack::domain::system::auth::auth::AuthConfig;
-use rust_starter_pack::lib::logger::logger;
-use rust_starter_pack::{domain::system::auth::auth, lib::database::database};
+use commerce_starter_kit::lib::logger::logger;
+use commerce_starter_kit::lib::database::database;
 use serde::Serialize;
-use signal_hook::consts::SIGTERM;
-use signal_hook::{consts::SIGINT, iterator::Signals};
 use std::io::Error;
 use tokio::sync::oneshot;
 
@@ -21,7 +18,6 @@ pub struct AppConfig {
     pub app: config::AppSettings,
     pub web: config::WebSettings,
     pub db: config::DatabaseSettings,
-    pub auth: config::AuthSettings,
 }
 
 /// main.rs acts as the entrypoint for our start up and shutdown for this executable.
@@ -86,25 +82,19 @@ async fn start_up(logger: &logger::Logger) -> Result<(), Box<dyn std::error::Err
         .load_from_env(&logger, "")?, // And then we can override from env if needed.
         web: config::WebSettings {
             address: String::from("0.0.0.0"),
-            port: 80,
+            port: 8123,
             debug_address: String::from("0.0.0.0"),
-            debug_port: 4080,
+            debug_port: 8128,
         }
         .load_from_env(&logger, "WEB")?,
         db: config::DatabaseSettings {
-            host: String::from("postgres"),
-            port: 5432,
+            host: String::from("127.0.0.1"),
+            port: 5439,
             username: String::from("postgres"),
             password: String::from("example"),
             schema: String::from("postgres"),
         }
         .load_from_env(&logger, "DB")?,
-        auth: config::AuthSettings {
-            enabled: false,
-            key_id: String::from("some-uuid"),
-            public_key: String::from("******"),
-        }
-        .load_from_env(&logger, "AUTH")?,
     };
 
     // -----------------------------------------------------------
@@ -144,49 +134,8 @@ async fn start_up(logger: &logger::Logger) -> Result<(), Box<dyn std::error::Err
 
     logger.info_w("postgres database loaded", Some("Rust Web API Start Up"));
 
-    // -----------------------------------------------------------
-    // Auth support
-    let auth_config = AuthConfig {
-        enabled: default_config.auth.enabled,
-        key_id: default_config.auth.key_id,
-        signing_method: jsonwebtoken::Algorithm::RS256,
-        db: db.clone(),
-    };
-
-    let auth = auth::new(auth_config);
-
-    logger.info_w("auth config loaded", Some("Rust Web API Start Up"));
-
     // Now all custom modules have been loaded, we can now start creating threads for our web server, signals, and any other
     // threads we would like to add.
-
-    // Firstly we will create a one time signal and thread that sends a signal to the receiver upon a SIGINT OR SIGTERM event.
-    let (signal_send, signal_receive) = oneshot::channel();
-
-    // This is where we pass in our signals into a new thread. This thread simply loops over the signal forever, until one
-    // of SIGTERM or SIGINT signal has been matched. Because we are using a loop here, we need to let the borrow checker
-    // know that signal_send is a Option, and if we can take from it, we send a signal back to the receiver.
-    tokio::spawn(async move {
-        let mut signal_send = Some(signal_send);
-        let mut signal_interupt = Signals::new(&[SIGINT, SIGTERM]).unwrap();
-        for signal in signal_interupt.forever() {
-            match signal {
-                SIGINT => {
-                    if let Some(signal_send) = signal_send.take() {
-                        signal_send.send(()).ok();
-                    }
-                }
-                SIGTERM => {
-                    if let Some(signal_send) = signal_send.take() {
-                        signal_send.send(()).ok();
-                    }
-                }
-                _ => {
-                    continue;
-                }
-            }
-        }
-    });
 
     // Finally, we can set up our web and debug server, we also create a onetime channel for graceful shutdowns.
     let (web_send, web_recv) = oneshot::channel();
@@ -200,7 +149,6 @@ async fn start_up(logger: &logger::Logger) -> Result<(), Box<dyn std::error::Err
         debug_port: default_config.web.debug_port,
         logger: logger,
         db: db,
-        auth: auth,
     };
 
     // Finally, we create our new app, that passes in all the relevant configurations from start up.
@@ -242,9 +190,9 @@ async fn start_up(logger: &logger::Logger) -> Result<(), Box<dyn std::error::Err
                     }
                 };
             },
-            val = signal_receive => {
-              logger.info_w("signal received from sigint, starting graceful shutdown", Some("Rust Web API Start Up"));
-                match val {
+            signal = tokio::signal::ctrl_c() => {
+                logger.info_w("signal received from ctrl-c, starting graceful shutdown", Some("Rust Web API Start Up"));
+                match signal {
                     Ok(_) => {
                         return Ok(());
                     },

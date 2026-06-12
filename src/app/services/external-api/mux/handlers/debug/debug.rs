@@ -1,17 +1,14 @@
 use axum::{extract::State, response::IntoResponse, Json};
-use rust_starter_pack::{
+use commerce_starter_kit::{
     domain::system::error::error::SystemError,
-    lib::{database::database, server::server::liveness_check},
+    lib::database::database,
 };
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[derive(Clone)]
 pub struct DebugContext {
-    pub version: String,
     pub db: PgPool,
-    pub web_address: String,
-    pub web_port: u16,
 }
 
 pub async fn check_database_status(
@@ -25,17 +22,4 @@ pub async fn check_database_status(
     };
 
     Ok(Json("database OK"))
-}
-
-pub async fn check_web_server_status(
-    State(context): State<Arc<DebugContext>>,
-) -> Result<impl IntoResponse, SystemError> {
-    if let Err(err) = liveness_check(context.web_address.clone(), context.web_port, 10).await {
-        return Err(SystemError::new(
-            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-            err.to_string(),
-        ));
-    };
-
-    Ok(Json("web server status OK"))
 }

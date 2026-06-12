@@ -1,6 +1,6 @@
 use std::io::Error;
 
-use rust_starter_pack::lib::logger::logger;
+use commerce_starter_kit::lib::logger::logger;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 
 // Every main.rs executable, in most cases, should have a config for the app, these configs
@@ -36,13 +36,6 @@ pub struct DatabaseSettings {
     pub schema: String,
 }
 
-#[derive(Deserialize, Serialize)]
-pub struct AuthSettings {
-    pub enabled: bool,
-    pub key_id: String,
-    pub public_key: String,
-}
-
 // I want to derive these :(
 // But this allow our custom setting structs to implement the Conf trait and to have access to the load_from_env() default function.
 // For now, please implement the Conf trait for your custom struct. Once done, you can add your defaults to main.rs, and they will
@@ -50,7 +43,6 @@ pub struct AuthSettings {
 impl Conf for AppSettings {}
 impl Conf for WebSettings {}
 impl Conf for DatabaseSettings {}
-impl Conf for AuthSettings {}
 
 // ################################################
 

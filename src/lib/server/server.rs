@@ -1,7 +1,5 @@
 use axum::Router;
-use hyper::Uri;
 use std::{
-    error::Error,
     net::{IpAddr, SocketAddr},
     str::FromStr,
 };
@@ -52,52 +50,21 @@ impl Axum {
             // We also then start serving the web server, this will then block the application from running.
             // We also add a signal receiver that listens to a sender signal. Once that signal is received,
             // We can then unblock the application to shutdown gracefully.
-            let serving =
-                axum::Server::bind(&socket_address).serve(self.router.into_make_service());
+            let listener = match tokio::net::TcpListener::bind(socket_address).await {
+                Ok(listener) => listener,
+                Err(_) => {
+                    shutdown_signal.send(()).ok();
+                    return;
+                }
+            };
 
             // Here we just wait for the blocked application to either receive a signal, or an error that requires the server to exit.
             // This allows us to atleast propergate the error the call stack.
-            if let Err(_) = serving.await {
+            if axum::serve(listener, self.router).await.is_err() {
                 shutdown_signal.send(()).ok();
             };
         });
 
         Ok(())
     }
-}
-
-// async fn liveness_check() does a ping to the server to validate is liveness.
-pub async fn liveness_check(
-    address: String,
-    port: u16,
-    max_attempts: u8,
-) -> Result<(), Box<dyn Error>> {
-    // We use hyper as the client to send requests for now.
-    let client = hyper::client::Client::new();
-
-    for i in 1..=max_attempts {
-        // Merge host and port.
-        let full_address = match Uri::from_str(format!("{}:{}", address, port.to_string()).as_str())
-        {
-            Ok(full_address) => full_address,
-            Err(err) => return Err(Box::new(err)),
-        };
-
-        let req = client.get(full_address);
-
-        // Based on the number of attempts provided, we keep pinging the server until this limit is reached
-        // Once it has, we return an error.
-        match req.await {
-            Ok(_) => {
-                break;
-            }
-            Err(err) => {
-                if i == max_attempts {
-                    return Err(Box::new(err));
-                }
-            }
-        };
-    }
-
-    Ok(())
 }

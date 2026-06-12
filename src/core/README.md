@@ -1,3 +1,5 @@
-### Core Layer
+# Core
 
-- Where your core logic sits, this is the layer that contains all the steps required to complete a business level task. For example, creating a user, fetching a user. Each module in core is designed to be self contain as possible and can be considered its own API designed for a core busienss entity. Core can use modules from domain and lib. But not app.
+Core modules contain business logic that can be called from API handlers or future workers.
+
+The commerce starter kit keeps product, cart, checkout, payment, shipping, and refund behavior in `commerce.rs` so beginners can follow the full flow in one place.

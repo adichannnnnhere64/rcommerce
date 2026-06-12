@@ -1,0 +1,274 @@
+:root {
+  color: #172026;
+  background: #edf1f5;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 1px solid #1d485c;
+  border-radius: 6px;
+  background: #1d485c;
+  color: #fff;
+  cursor: pointer;
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+button:hover:not(:disabled) {
+  background: #153645;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+input {
+  width: 100%;
+  border: 1px solid #c7d0d8;
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.workspace {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.topbar,
+.panel-heading,
+.product-footer,
+.total-row,
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topbar {
+  margin-bottom: 16px;
+}
+
+.eyebrow {
+  color: #52616b;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.topbar h1 {
+  font-size: 2.1rem;
+  line-height: 1.1;
+}
+
+.summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.summary-strip span,
+.panel-heading span {
+  border: 1px solid #c7d0d8;
+  border-radius: 999px;
+  color: #3b4b55;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  background: #fff;
+}
+
+.notice {
+  background: #fff7dd;
+  border: 1px solid #e6cb7a;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  padding: 12px;
+}
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #dbe2e8;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.product-card {
+  border: 1px solid #dbe2e8;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: space-between;
+  min-height: 190px;
+  padding: 16px;
+}
+
+.product-card h3,
+.stack h3 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.product-card p,
+.product-footer span,
+.line-item span,
+.empty {
+  color: #52616b;
+  font-size: 0.94rem;
+}
+
+.product-footer strong,
+.line-total,
+.total-row strong,
+.status-row strong {
+  white-space: nowrap;
+}
+
+.product-footer > div {
+  display: grid;
+  gap: 4px;
+}
+
+.side-panel,
+.stack,
+.checkout-form {
+  display: grid;
+  gap: 12px;
+}
+
+.line-item {
+  border-bottom: 1px solid #e8edf1;
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+
+.quantity-row,
+.flow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.quantity-row button {
+  min-width: 38px;
+  padding: 0 10px;
+}
+
+.quantity-row span {
+  min-width: 24px;
+  text-align: center;
+}
+
+.total-row {
+  border-top: 1px solid #dbe2e8;
+  padding-top: 12px;
+}
+
+.checkout-form {
+  border-top: 1px solid #dbe2e8;
+  padding-top: 16px;
+}
+
+.input-grid,
+.order-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.order-panel {
+  margin-top: 16px;
+}
+
+.order-grid {
+  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 16px;
+}
+
+.status-row {
+  border-bottom: 1px solid #e8edf1;
+  padding-bottom: 10px;
+}
+
+@media (max-width: 980px) {
+  .layout-grid,
+  .order-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 14px;
+  }
+
+  .topbar,
+  .panel-heading,
+  .product-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .summary-strip {
+    justify-content: flex-start;
+  }
+
+  .input-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: example
+      POSTGRES_DB: postgres
+    ports:
+      - "5439:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./scaffold/migrations/20230321114545_provision.sql:/docker-entrypoint-initdb.d/001-provision.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  external-api:
+    build:
+      context: .
+      dockerfile: scaffold/docker/development.dockerfile
+    command: sh -c 'cargo watch -x "run --bin external-api"'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RUST_LOG: debug
+      RUST_BACKTRACE: 1
+      VERSION: "${VERSION:-0.1.0}"
+      ENVIRONMENT: "${ENVIRONMENT:-development}"
+      WEB_ADDRESS: "0.0.0.0"
+      WEB_PORT: "80"
+      WEB_DEBUG_ADDRESS: "0.0.0.0"
+      WEB_DEBUG_PORT: "4080"
+      DB_HOST: "postgres"
+      DB_PORT: "5432"
+      DB_USERNAME: "${DB_USERNAME:-postgres}"
+      DB_PASSWORD: "${DB_PASSWORD:-example}"
+      DB_SCHEMA: "${DB_SCHEMA:-postgres}"
+    ports:
+      - "8123:80"
+      - "8128:4080"
+    volumes:
+      - .:/external-api
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-target:/external-api/target
+
+  web:
+    image: node:22
+    working_dir: /app/web
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - external-api
+    environment:
+      VITE_API_PROXY_TARGET: "http://external-api:80"
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - web-node-modules:/app/web/node_modules
+
+volumes:
+  postgres-data:
+  cargo-registry:
+  cargo-target:
+  web-node-modules:
